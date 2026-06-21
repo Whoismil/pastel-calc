@@ -7,17 +7,18 @@ from PyQt6.QtCore import Qt
 from simpleeval import simple_eval
 
 
-class PastelCalculator(QWidget):
+class Calculator(QWidget):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("Pastel Calculator")
+        self.setWindowTitle("Calculator")
+
         self.setFixedSize(360, 520)
 
         self.apply_styles()
         self.build_ui()
 
-    #  UI SETUP
+    # UI SETUP
     def build_ui(self):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(15, 15, 15, 15)
@@ -74,29 +75,38 @@ class PastelCalculator(QWidget):
             btn.clicked.connect(self.on_click)
             grid.addWidget(btn, row, col, rowspan, colspan)
 
-    #  HISTORY PANEL
+    # HISTORY PANEL
     def toggle_history(self):
         if self.history_panel.isVisible():
             self.history_panel.hide()
+            self.setFixedSize(360, 520)
         else:
             self.history_panel.show()
+            self.setFixedSize(360, 660)
 
     def add_to_history(self, expression, result):
-        self.history_panel.addItem(f"{expression} = {result}")\
+        MAX_HISTORY = 25
 
-    #  CALCULATION
+        if self.history_panel.count() >= MAX_HISTORY:
+            self.history_panel.takeItem(0)
 
+        self.history_panel.addItem(f"{expression} = {result}")
+
+    # CALCULATION
     def calculate(self):
         expression = self.display.text()
 
         try:
             result = str(simple_eval(expression))
+
+            if expression != result:
+                self.add_to_history(expression, result)
+
             self.display.setText(result)
-            self.add_to_history(expression, result)
         except Exception:
             self.display.setText("Error")
 
-    #  BUTTON LOGIC
+    # BUTTON LOGIC
     def on_click(self):
         button = self.sender()
         text = button.text()
@@ -120,18 +130,16 @@ class PastelCalculator(QWidget):
 
         operators = "+-*/"
 
-        # Prevent leading operator
         if text in operators and not current:
             return
 
-        # Replace double operator
         if text in operators and current and current[-1] in operators:
             self.display.setText(current[:-1] + text)
             return
 
         self.display.setText(current + text)
 
-    #  KEYBOARD SUPPORT
+    # KEYBOARD SUPPORT
     def keyPressEvent(self, event):
         key = event.key()
 
@@ -151,7 +159,7 @@ class PastelCalculator(QWidget):
         if char.isdigit() or char in "+-*/.":
             self.display.setText(self.display.text() + char)
 
-    #  STYLESHEET
+    # STYLESHEET
     def apply_styles(self):
         self.setStyleSheet("""
             QWidget {
@@ -168,6 +176,7 @@ class PastelCalculator(QWidget):
             }
             QListWidget {
                 background-color: #FFFFFF;
+                color: #555555; /* Explicit text color ensures it is visible */
                 border: 2px solid #FFD1DC;
                 border-radius: 10px;
                 padding: 5px;
@@ -204,9 +213,8 @@ class PastelCalculator(QWidget):
         """)
 
 
-#  MAIN
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    calc = PastelCalculator()
+    calc = Calculator()
     calc.show()
     sys.exit(app.exec())
