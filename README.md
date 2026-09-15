@@ -1,13 +1,13 @@
-# 🌸 Pastel Calculator
+# Pastel Calculator
 
 Just wanted to make a gui using python and google said to start with a calculator ;-;
 
 ## Features
-- ✨ Pastel-inspired UI
-- 🧮 Basic arithmetic operations
-- 📜 Toggleable history panel
-- ⌨️ Keyboard shortcuts
-- ⌫ Backspace support
+- Pastel-inspired UI
+- Basic arithmetic operations
+- Toggleable history panel
+- Keyboard shortcuts
+- Backspace support
 
 ## Screenshot
 
